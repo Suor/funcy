@@ -333,6 +333,26 @@ def test_once_per_equal_values_with_different_hashability(decorate, first, equal
     assert calls == [first, 'other']
 
 
+@pytest.mark.parametrize('decorate', [once_per('n'), once_per_args])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_once_per_incomparable_histories(decorate, reverse):
+    class ArrayLike:
+        def __eq__(self, other):
+            raise ValueError('ambiguous truth value')
+
+    @decorate
+    def call(n):
+        return 'called'
+
+    values = [ArrayLike(), 7]
+    if reverse:
+        values.reverse()
+    for value in values:
+        assert call(value) == 'called'
+    for value in values:
+        assert call(value) is None
+
+
 def test_wrap_with():
     calls = []
 

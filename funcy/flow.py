@@ -206,6 +206,17 @@ def joining(call, sep):
 
 ### Initialization helpers
 
+def _seen_across_histories(values, history):
+    for previous in history:
+        try:
+            if previous == values:
+                return True
+        except ValueError:
+            # Array-like equality may not have a single truth value.
+            continue
+    return False
+
+
 def once_per(*argnames):
     """Call function only once for every combination of the given arguments."""
     def once(func):
@@ -222,11 +233,11 @@ def once_per(*argnames):
                 try:
                     hash(values)
                 except TypeError:
-                    if values in done_list or any(done == values for done in done_set):
+                    if values in done_list or _seen_across_histories(values, done_set):
                         return
                     done_list.append(values)
                 else:
-                    if values in done_set or values in done_list:
+                    if values in done_set or _seen_across_histories(values, done_list):
                         return
                     done_set.add(values)
 
