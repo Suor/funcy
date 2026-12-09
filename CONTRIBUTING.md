@@ -10,8 +10,11 @@ Creating an issue instead of PR is a good alternative, be brief or follow the fo
 5. Check how your change affects performance, esp. common case. Benchmark alternative implementations.
 6. Don't break public stuff if it was released
 7. Provide a real use case if there are some. Otherwise check whether your change is too artificial.
+8. Search open and closed issues and PRs first. Don't resubmit a rejected change without a new argument.
+9. Open either an issue or a PR, not both.
+10. Do not edit CHANGELOG.
 
-Keep issue and PR descriptions short, the most important thing on top: what is broken or what is done, and one or two words per check. Put the rest after a separator, for agents: what you tried, benchmarked and why you chose this variant. A person isn't expected to read past it.
+Keep issue and PR descriptions short, the most important thing on top: what is broken or what is done, and one or two words per check. Put the rest after a separator, for agents: what you tried, benchmarked and why you chose this variant. A person isn't expected to read past it. Don't report test counts, lint or docs builds, CI runs them.
 
 Here is an example of a PR's description:
 
