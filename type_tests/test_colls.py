@@ -437,3 +437,19 @@ reveal_type(select_values(pred_gt1, counter))  # R: Counter[str]
 reveal_type(compact(counter))  # R: Counter[str]
 reveal_type(project(counter, str_keys))  # R: Counter[str]
 reveal_type(omit(counter, str_keys))  # R: Counter[str]
+
+# -- str and bytes are rebuilt as str and bytes --
+def upper(s: str) -> str: return s.upper()
+def rot13(x: int) -> int: return (x + 13) % 256
+def caret(x: int) -> bytes: return b"^%c" % (x ^ 64)
+def is_alpha(s: str) -> bool: return s.isalpha()
+some_str: str = "hey"
+some_bytes: bytes = b"hey"
+reveal_type(walk(upper, some_str))  # R: str
+reveal_type(walk(rot13, some_bytes))  # R: bytes
+reveal_type(walk(caret, some_bytes))  # R: bytes
+reveal_type(select(is_alpha, some_str))  # R: str
+reveal_type(select(r"[a-e]", some_str))  # R: str
+reveal_type(select(pred_gt0, some_bytes))  # R: bytes
+reveal_type(compact(some_str))  # R: str
+reveal_type(compact(some_bytes))  # R: bytes
