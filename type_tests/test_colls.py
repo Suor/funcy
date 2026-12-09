@@ -1,4 +1,5 @@
 from typing import Any, assert_type
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, MutableMapping, Sequence
 
 from funcy import (
@@ -417,3 +418,22 @@ walk_keys({1: "a"}, si_dict)  # E: Mapping[int, str] keys don't match str keys
 split_keys({1, 2}, d)  # E: Set[int] pred vs str keys
 select_keys({1, 2}, d)  # E: Set[int] pred vs str keys
 select_values(r"\d+", d)  # E: regex pred vs int values
+
+# -- Counter stays Counter while counts stay int --
+counter: Counter[str] = Counter("abca")
+def same_pair(kv: tuple[str, int]) -> tuple[str, int]: return kv
+def str_pair(kv: tuple[str, int]) -> tuple[str, str]: return kv[0], str(kv[1])
+def double(v: int) -> int: return v * 2
+def str_len(s: str) -> int: return len(s)
+def pair_gt1(kv: tuple[str, int]) -> bool: return kv[1] > 1
+reveal_type(walk(same_pair, counter))  # R: Counter[str]
+reveal_type(walk(str_pair, counter))  # R: dict[str, str]
+reveal_type(walk_keys(str_len, counter))  # R: Counter[int]
+reveal_type(walk_values(double, counter))  # R: Counter[str]
+reveal_type(walk_values(int_to_str, counter))  # R: dict[str, str]
+reveal_type(select(pair_gt1, counter))  # R: Counter[str]
+reveal_type(select_keys(pred_eq_a, counter))  # R: Counter[str]
+reveal_type(select_values(pred_gt1, counter))  # R: Counter[str]
+reveal_type(compact(counter))  # R: Counter[str]
+reveal_type(project(counter, str_keys))  # R: Counter[str]
+reveal_type(omit(counter, str_keys))  # R: Counter[str]
