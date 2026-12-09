@@ -1,5 +1,5 @@
 from typing import Any, assert_type
-from collections import Counter
+from collections import Counter, OrderedDict, defaultdict
 from collections.abc import Iterable, Iterator, Mapping, MutableMapping, Sequence
 
 from funcy import (
@@ -437,6 +437,19 @@ reveal_type(select_values(pred_gt1, counter))  # R: Counter[str]
 reveal_type(compact(counter))  # R: Counter[str]
 reveal_type(project(counter, str_keys))  # R: Counter[str]
 reveal_type(omit(counter, str_keys))  # R: Counter[str]
+
+# -- OrderedDict and defaultdict keep their type --
+od: OrderedDict[str, int] = OrderedDict(a=1)
+dd: defaultdict[str, int | None] = defaultdict(int)
+reveal_type(walk(str_pair, od))  # R: OrderedDict[str, str]
+reveal_type(walk_keys(str_len, od))  # R: OrderedDict[int, int]
+reveal_type(walk_values(int_to_str, od))  # R: OrderedDict[str, str]
+reveal_type(select_keys(pred_eq_a, od))  # R: OrderedDict[str, int]
+reveal_type(flip(od))  # R: OrderedDict[int, str]
+reveal_type(omit(od, str_keys))  # R: OrderedDict[str, int]
+reveal_type(compact(dd))  # R: defaultdict[str, int]
+reveal_type(select(pred_true, dd))  # R: defaultdict[str, int | None]
+reveal_type(set_in(dd, ["a"], 1))  # R: defaultdict[str, int | None]
 
 # -- str and bytes are rebuilt as str and bytes --
 def upper(s: str) -> str: return s.upper()

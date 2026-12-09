@@ -27,8 +27,9 @@ FUNCY_DIR = Path(__file__).parent / "funcy"
 # Collection type aliases for use in .pyih files as [C: ALIAS_NAME]
 COLL_ALIASES = {
     'COLLS': ['list', 'tuple', 'set', 'frozenset', 'Sequence', 'Iterator', 'Iterable'],
-    'MAPS': ['dict', 'MutableMapping', 'Mapping'],
-    'MUT_MAPS': ['dict', 'MutableMapping'],
+    # dict subclasses go before dict, or dict overloads would catch them first
+    'MAPS': ['OrderedDict', 'defaultdict', 'dict', 'MutableMapping', 'Mapping'],
+    'MUT_MAPS': ['OrderedDict', 'defaultdict', 'dict', 'MutableMapping'],
 }
 
 # Header for generated files
