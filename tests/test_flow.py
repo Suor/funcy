@@ -376,3 +376,32 @@ def test_limit_error_rate_fractional_timeout(timeout):
     fail.blocked -= timedelta(seconds=1)
     with pytest.raises(MyError):
         fail()
+
+
+@pytest.mark.parametrize('decorate', [once, once_per()])
+def test_once_non_function_callables(decorate):
+    from functools import partial
+
+    calls = []
+    f = decorate(partial(calls.append, 'partial'))
+    f()
+    f()
+    assert calls == ['partial']
+
+    g = decorate(len)
+    assert g([1, 2, 3]) == 3
+    assert g([1, 2, 3]) is None
+
+    class Counter:
+        def __init__(self):
+            self.n = 0
+
+        def __call__(self, step=1):
+            self.n += step
+            return self.n
+
+    c = Counter()
+    h = decorate(c)
+    assert h(2) == 2
+    assert h(2) is None
+    assert c.n == 2
