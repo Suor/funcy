@@ -208,6 +208,21 @@ def joining(call, sep):
 
 def once_per(*argnames):
     """Call function only once for every combination of the given arguments."""
+    if not argnames:
+        def once(func):
+            lock = threading.RLock()
+            done = False
+
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                nonlocal done
+                with lock:
+                    if not done:
+                        done = True
+                        return func(*args, **kwargs)
+            return wrapper
+        return once
+
     def once(func):
         lock = threading.RLock()
         done_set = set()
