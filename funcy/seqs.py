@@ -432,16 +432,14 @@ def with_prev(seq, fill=None):
 def with_next(seq, fill=None):
     """Yields each item paired with its following: (item, next)."""
     a, b = tee(seq)
-    next(b, None)
-    return zip(a, chain(b, [fill]))
+    return zip(a, chain(islice(b, 1, None), [fill]))
 
 # An itertools recipe
 # NOTE: this is the same as ipartition(2, 1, seq) only faster and with distinct name
 def pairwise(seq):
     """Yields all pairs of neighboring items in seq."""
     a, b = tee(seq)
-    next(b, None)
-    return zip(a, b)
+    return zip(a, islice(b, 1, None))
 
 if sys.version_info >= (3, 10):
     def lzip(*seqs, strict=False):
