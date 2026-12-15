@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from io import StringIO
 from operator import add
 import pytest
 from whatever import _
@@ -202,6 +203,16 @@ def test_with_next():
 
 def test_pairwise():
     assert list(pairwise(range(3))) == [(0, 1), (1, 2)]
+
+@pytest.mark.parametrize('make_pairs, expected', [
+    (with_next, [('one\n', 'two\n'), ('two\n', None)]),
+    (pairwise, [('one\n', 'two\n')]),
+])
+def test_neighbor_iterators_do_not_read_until_iteration(make_pairs, expected):
+    lines = StringIO('one\ntwo\n')
+    pairs = make_pairs(lines)
+    assert lines.tell() == 0
+    assert list(pairs) == expected
 
 def test_lzip():
     assert lzip('12', 'xy') == [('1', 'x'), ('2', 'y')]
