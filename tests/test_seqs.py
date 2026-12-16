@@ -49,6 +49,15 @@ def test_nth():
     assert nth(3, 'xyz') is None
     assert nth(3, count(7)) == 10
 
+
+def test_nth_negative_index():
+    # Sized sequences already index from the end; iterators must agree
+    # instead of leaking itertools' ValueError (funcy#242).
+    assert nth(-1, [1, 2, 3]) == 3
+    assert nth(-1, iter([1, 2, 3])) == 3
+    assert nth(-2, iter([1, 2, 3])) == 2
+    assert nth(-4, iter([1, 2, 3])) is None
+
 def test_butlast():
     assert list(butlast('xyz')) == ['x', 'y']
     assert list(butlast([])) == []

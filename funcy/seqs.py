@@ -74,6 +74,12 @@ def nth(n, seq):
     except IndexError:
         return None
     except TypeError:
+        if n < 0:
+            # Iterators have no indexing: agree with sized sequences,
+            # which index from the end (funcy#242), instead of leaking
+            # itertools' ValueError for a negative islice index.
+            tail = deque(seq, maxlen=-n)
+            return tail[0] if len(tail) == -n else None
         return next(islice(seq, n, None), None)
 
 def last(seq):
