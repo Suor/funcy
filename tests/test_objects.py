@@ -61,7 +61,9 @@ def test_cached_property_under_another_name():
 def test_cached_property_assigned_to_two_names():
     prop = cached_property(lambda self: 7)
 
-    with pytest.raises(TypeError):
+    # Python before 3.12 wraps __set_name__ errors in RuntimeError
+    error = TypeError if sys.version_info >= (3, 12) else RuntimeError
+    with pytest.raises(error):
         class A(object):
             x = prop
             y = prop
