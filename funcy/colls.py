@@ -287,6 +287,10 @@ def zip_dicts(*dicts):
 def get_in(coll, path, default=None):
     """Returns a value at path in the given nested collection."""
     for key in path:
+        # Don't let defaultdict/Counter __missing__ invent a value
+        # (and, for defaultdict, insert it) on a read.
+        if isinstance(coll, dict) and key not in coll:
+            return default
         try:
             coll = coll[key]
         except (KeyError, IndexError):
@@ -299,6 +303,8 @@ def get_lax(coll, path, default=None):
     """
     for key in path:
         try:
+            if isinstance(coll, dict) and key not in coll:
+                return default
             coll = coll[key]
         except (KeyError, IndexError, TypeError):
             return default
