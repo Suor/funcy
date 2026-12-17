@@ -18,19 +18,32 @@ class cached_property(object):
     def __init__(self, fget):
         self.fget = fget
         self.__doc__ = getattr(fget, '__doc__')
+        self.attrname = None
+
+    def __set_name__(self, owner, name):
+        if self.attrname is None:
+            self.attrname = name
+        elif name != self.attrname:
+            raise TypeError(
+                "Cannot assign the same cached_property to two different names "
+                "(%r and %r)." % (self.attrname, name))
 
     def __get__(self, instance, type=None):
         if instance is None:
             return self
-        res = instance.__dict__[self.fget.__name__] = self.fget(instance)
+        # __set_name__ is not called for dynamically assigned attributes,
+        # fall back to the function name as before
+        attrname = self.attrname or self.fget.__name__
+        res = instance.__dict__[attrname] = self.fget(instance)
         return res
 
 
 class cached_readonly(cached_property):
     """Same as @cached_property, but protected against rewrites."""
     def __get__(self, instance, type=None):
-        if instance is not None and self.fget.__name__ in instance.__dict__:
-            return instance.__dict__[self.fget.__name__]
+        attrname = self.attrname or self.fget.__name__
+        if instance is not None and attrname in instance.__dict__:
+            return instance.__dict__[attrname]
         return super().__get__(instance, type)
 
     def __set__(self, instance, value):
