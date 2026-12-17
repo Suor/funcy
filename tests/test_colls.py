@@ -275,6 +275,17 @@ def test_get_list(get):
     assert get([1, 2], [3]) is None
     assert get({'x': [1, 2]}, ['x', 1]) == 2
 
+@pytest.mark.parametrize("get", [get_in, get_lax])
+def test_get_missing_defaultdict_key(get):
+    # A read must not insert the default, and a missing key yields
+    # the given default rather than the factory value.
+    groups = defaultdict(list, available=[42])
+    data = {'groups': groups}
+    assert get(data, ['groups', 'available', 0]) == 42
+    assert get(data, ['groups', 'missing'], 'foo') == 'foo'
+    assert groups == {'available': [42]}
+    assert get(Counter(a=1), ['missing'], 'foo') == 'foo'
+
 def test_get_error():
     with pytest.raises(TypeError): get_in([1, 2], ['a'])
     assert get_lax([1, 2], ['a']) is None
