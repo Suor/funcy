@@ -10,7 +10,9 @@ class cached_property(Generic[_T]):
     fget: Callable[..., _T]
     fset: None
     fdel: None
+    attrname: str | None
     def __init__(self, fget: Callable[..., _T]) -> None: ...
+    def __set_name__(self, owner: type, name: str) -> None: ...
     @overload
     def __get__(self, instance: None, owner: type | None = ...) -> Self: ...
     @overload
