@@ -388,7 +388,7 @@ def _cut(drop_tail, n, step, seq=EMPTY):
         step, seq = n, step
     if n <= 0 or step <= 0:
         raise ValueError('n and step must be positive')
-    if isinstance(seq, Sequence):
+    if isinstance(seq, Sequence) and type(seq) is not deque:
         return _cut_seq(drop_tail, n, step, seq)
     else:
         return _cut_iter(drop_tail, n, step, seq)
