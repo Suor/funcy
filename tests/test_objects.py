@@ -36,6 +36,36 @@ def test_cached_property_doc():
 
     assert A.prop.__doc__ == "prop doc"
 
+def test_cached_property_under_another_name():
+    calls = []
+
+    class A(object):
+        def compute(self):
+            calls.append(self)
+            return len(calls)
+
+        value = cached_property(compute)
+        other = cached_readonly(compute)
+
+    a = A()
+    assert a.value == 1
+    assert a.value == 1
+    assert a.other == 2
+    assert a.other == 2
+    assert calls == [a, a]
+    assert a.__dict__ == {'value': 1, 'other': 2}
+
+    with pytest.raises(AttributeError):
+        a.other = 3
+
+def test_cached_property_assigned_to_two_names():
+    prop = cached_property(lambda self: 7)
+
+    with pytest.raises(TypeError):
+        class A(object):
+            x = prop
+            y = prop
+
 
 @pytest.mark.parametrize('value', [7, None, False, 0, []])
 def test_cached_readonly(value):
