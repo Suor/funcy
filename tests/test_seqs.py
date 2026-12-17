@@ -1,3 +1,4 @@
+from collections import deque
 from collections.abc import Iterator
 from operator import add
 import pytest
@@ -169,6 +170,11 @@ def test_chunks():
     assert lchunks(2, [0, 1, 2, 3, 4]) == [[0, 1], [2, 3], [4]]
     assert lchunks(2, 1, [0, 1, 2, 3]) == [[0, 1], [1, 2], [2, 3], [3]]
     assert lchunks(3, 1, iter(range(3))) == [[0, 1, 2], [1, 2], [2]]
+
+def test_cut_deque():
+    samples = deque([1, 2, 3], maxlen=3)
+    assert lpartition(2, 1, samples) == [[1, 2], [2, 3]]
+    assert lchunks(2, samples) == [[1, 2], [3]]
 
 def test_partition_step_gt_n():
     assert lpartition(2, 3, iter(range(10))) == lpartition(2, 3, list(range(10)))
