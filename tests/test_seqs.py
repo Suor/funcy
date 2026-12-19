@@ -178,6 +178,16 @@ def test_chunks_step_gt_n():
     assert lchunks(2, 3, iter(range(10))) == lchunks(2, 3, list(range(10)))
     assert lchunks(2, 3, iter(range(10))) == [[0, 1], [3, 4], [6, 7], [9]]
 
+def test_partition_sorting_overlapping_window():
+    windows = partition(3, 1, iter([3, 1, 2, 4]))
+    next(windows).sort()
+    assert next(windows) == [1, 2, 4]
+
+def test_chunks_clearing_overlapping_window():
+    windows = chunks(3, 1, iter([1, 2, 3]))
+    next(windows).clear()
+    assert list(windows) == [[2, 3], [3]]
+
 def test_partition_nonpositive():
     with pytest.raises(ValueError):
         lpartition(0, iter(range(3)))

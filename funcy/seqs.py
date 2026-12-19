@@ -367,8 +367,9 @@ def _cut_iter(drop_tail, n, step, seq):
     pool = take(n, it)
     if step < n:
         while len(pool) == n:
+            overlap = pool[step:]
             yield pool
-            pool = pool[step:]
+            pool = overlap
             pool.extend(islice(it, step))
     elif step == n:
         while len(pool) == n:
