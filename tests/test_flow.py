@@ -88,6 +88,15 @@ def test_retry():
         retry(2, MyError)(_make_failing(n=2))()
 
 
+def test_retry_nonpositive_tries():
+    calls = []
+    with pytest.raises(ValueError):
+        retry(0)(lambda: calls.append(1))()
+    with pytest.raises(ValueError):
+        retry(-1)(lambda: calls.append(1))()
+    assert calls == []
+
+
 def test_retry_timeout(monkeypatch):
     timeouts = []
     monkeypatch.setattr('time.sleep', timeouts.append)
