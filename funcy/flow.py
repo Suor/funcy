@@ -93,7 +93,7 @@ def retry(call, tries, errors=Exception, timeout=0, filter_errors=None):
        Retries only on specified errors.
        Sleeps timeout or timeout(attempt) seconds between tries."""
     if tries <= 0:
-            raise ValueError('tries must be positive')              
+        raise ValueError('tries must be positive')
     errors = _ensure_exceptable(errors)
     for attempt in range(tries):
         try:
