@@ -99,6 +99,13 @@ def test_join_with():
     assert join_with(sum, ({n % 3: n} for n in range(5))) == {0: 3, 1: 5, 2: 2}
     assert join_with(list, [{1: 1}]) == {1: 1}
     assert join_with(list, [{1: 1}], strict=True) == {1: [1]}
+    # A single dict is copied, not returned as is
+    d = {1: 1}
+    result = join_with(list, [d])
+    assert result == d and result is not d
+    result[2] = 2
+    assert d == {1: 1}
+    assert merge_with(list, d) is not d
 
 
 def test_walk():
