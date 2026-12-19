@@ -48,6 +48,84 @@ def test_print_calls():
     capture(print_calls(f), 1, 2) == "Call f(1, 2)\n-> 3 from f(1, 2)\n",
     capture(print_calls()(f), 1, 2) == "Call f(1, 2)\n-> 3 from f(1, 2)\n",
 
+def test_log_enters():
+    log = []
+
+    @log_enters(log.append)
+    def f(x, y=2):
+        return x + y
+
+    assert f(1) == 3
+    assert f(1, y=3) == 4
+    assert log == ['Call f(1)', 'Call f(1, y=3)']
+
+def test_log_exits():
+    log = []
+
+    @log_exits(log.append)
+    def f(x, y):
+        return x + y
+
+    assert f(1, 2) == 3
+    assert f('a', 'b') == 'ab'
+    assert log == ["-> 3 from f(1, 2)", "-> 'ab' from f('a', 'b')"]
+
+def test_print_enters_and_exits():
+    def f(x):
+        return x * 2
+
+    assert capture(print_enters(f), 21) == "Call f(21)\n"
+    assert capture(print_enters()(f), 21) == "Call f(21)\n"
+    assert capture(print_exits(f), 21) == "-> 42 from f(21)\n"
+    assert capture(print_exits()(f), 21) == "-> 42 from f(21)\n"
+
+def test_log_enters_and_exits_raise():
+    log = []
+
+    @log_enters(log.append)
+    def f():
+        raise ValueError('bad')
+
+    silent(f)()
+    assert log == ['Call f()']
+
+    log = []
+
+    @log_exits(log.append, stack=False)
+    def g():
+        raise ValueError('bad')
+
+    silent(g)()
+    assert log == ['-> ValueError: bad raised in g()']
+
+    log = []
+
+    @log_exits(log.append, errors=False)
+    def h():
+        raise ValueError('bad')
+
+    silent(h)()
+    assert log == []
+
+def test_log_enters_and_exits_repr_len():
+    log = []
+
+    @log_enters(log.append, repr_len=10)
+    def f(x):
+        return x
+
+    f('a_very_long_argument')
+    assert log == ["Call f('a_very...)"]
+
+    log = []
+
+    @log_exits(log.append, repr_len=10)
+    def g(x):
+        return 'result'
+
+    g('a_very_long_argument')
+    assert log == ["-> 'result' from g('a_very...)"]
+
 
 def test_log_calls_raise():
     log = []
