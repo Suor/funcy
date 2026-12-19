@@ -51,10 +51,14 @@ def iterate(f, x):
 def take(n, seq):
     """Returns a list of first n items in the sequence,
        or all items if there are fewer than n."""
+    if n < 0:
+        raise ValueError(f"take() count must be non-negative, got {n}")
     return list(islice(seq, n))
 
 def drop(n, seq):
     """Skips first n items in the sequence, yields the rest."""
+    if n < 0:
+        raise ValueError(f"drop() count must be non-negative, got {n}")
     return islice(seq, n, None)
 
 def first(seq):
