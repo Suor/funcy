@@ -252,7 +252,9 @@ def test_zip_values():
 
 def test_zip_dicts():
     assert list(zip_dicts({1: 10}, {1: 20, 2: 30})) == [(1, (10, 20))]
-    assert list(zip_dicts({'b': 2, 'a': 1, 'c': 3}, {'a': 10, 'b': 20})) == [('b', (2, 20)), ('a', (1, 10))]
+    assert list(zip_dicts({'b': 2, 'a': 1, 'c': 3}, {'a': 10, 'b': 20})) == [
+        ('b', (2, 20)), ('a', (1, 10)),
+    ]
     with pytest.raises(TypeError): list(zip_dicts())
 
 
