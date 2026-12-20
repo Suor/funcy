@@ -120,7 +120,7 @@ def join_with(f, dicts, strict=False):
     if not dicts:
         return {}
     elif not strict and len(dicts) == 1:
-        return dicts[0]
+        return dicts[0].copy() if isinstance(dicts[0], Mapping) else dict(dicts[0])
 
     lists = {}
     for c in dicts:
