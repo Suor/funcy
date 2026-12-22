@@ -119,7 +119,16 @@ def arggetter(func, _cache={}):
         return _cache[func]
 
     original = getattr(func, '__original__', None) or unwrap(func)
-    code = original.__code__
+    code = getattr(original, '__code__', None)
+    if code is None:
+        # A partial, a builtin or a C callable has no __code__: there are no
+        # argument names to introspect. once_per() with no argnames does not
+        # need them, so only a named lookup fails (#234).
+        def get_arg_without_names(name, args, kwargs):
+            raise TypeError("%s() has no introspectable arguments (it is a %s), "
+                            "so %r cannot be looked up" % (func, type(original).__name__, name))
+        _cache[func] = get_arg_without_names
+        return get_arg_without_names
 
     # Instrospect pos and kw names
     posnames = code.co_varnames[:code.co_argcount]

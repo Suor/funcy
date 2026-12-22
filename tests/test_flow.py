@@ -231,6 +231,35 @@ def test_once():
     assert calls == [1]
 
 
+def test_once_accepts_partial_and_builtin_callables():
+    # The public annotation says Callable, but arggetter() read __code__
+    # before the first call, which a partial or a builtin does not have (#234).
+    from functools import partial
+
+    calls = []
+    initialize_once = once(partial(calls.append, "configured"))
+
+    initialize_once()
+    initialize_once()
+    assert calls == ["configured"]
+
+    length_once = once(len)
+    assert length_once("abc") == 3
+    # `once` is documented as a noop on later calls, so they return None.
+    assert length_once("de") is None
+
+
+def test_once_per_args_still_needs_real_arguments():
+    # A named argument that does not exist must still fail clearly, even when
+    # the callable has no introspectable __code__.
+    @once_per("nope")
+    def call(x):
+        return x
+
+    with pytest.raises(TypeError, match="nope"):
+        call(1)
+
+
 def test_once_per():
     calls = []
 
