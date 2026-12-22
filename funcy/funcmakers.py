@@ -25,4 +25,10 @@ def make_func(f, test=False):
         raise TypeError("Can't make a func from %s" % f.__class__.__name__)
 
 def make_pred(pred):
+    # An int or a slice makes a getter, which is a fine mapping function but a
+    # confusing predicate: takewhile(0, [1, 2]) crashed with "'int' object is
+    # not subscriptable" instead of naming the argument.
+    if isinstance(pred, (int, slice)) and not isinstance(pred, bool):
+        raise TypeError("Can't make a predicate from %s, pass a callable, regex or set"
+                        % pred.__class__.__name__)
     return make_func(pred, test=True)
