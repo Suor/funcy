@@ -1,7 +1,7 @@
 import re
 
 from funcy.debug import *
-from funcy.flow import silent
+from funcy.flow import silent, suppress
 from funcy.seqs import lmap
 
 
@@ -129,6 +129,27 @@ def test_print_errors_recursion():
             1 / 0
 
     assert 'f(1)' in capture(f, 1)
+
+
+def test_log_errors_label_keeps_options():
+    log = []
+    quiet = log_errors(log.append, stack=False)
+    with suppress(ZeroDivisionError), quiet('job'):
+        1 / 0
+
+    assert log == ['ZeroDivisionError: division by zero raised in job']
+
+
+def test_log_durations_label_keeps_options():
+    log = []
+    slow = log_durations(log.append, unit='s', threshold=10)
+    with slow('query'):
+        pass
+    assert log == []
+
+    with slow('query', threshold=-1):
+        pass
+    assert log == ['    0.00 s in query']
 
 
 def test_log_durations(monkeypatch):

@@ -94,6 +94,8 @@ class LabeledContextDecorator(object):
     """
     A context manager which also works as decorator, passing call signature as its label.
     """
+    _options = {}
+
     def __init__(self, print_func, label=None, repr_len=REPR_LEN):
         self.print_func = print_func
         self.label = label
@@ -102,8 +104,13 @@ class LabeledContextDecorator(object):
     def __call__(self, label=None, **kwargs):
         if callable(label):
             return self.decorator(label)
+        elif kwargs:
+            return self.__class__(self.print_func, label, **dict(self._options, **kwargs))
         else:
-            return self.__class__(self.print_func, label, **kwargs)
+            cm = self.__class__.__new__(self.__class__)
+            cm.__dict__.update(self.__dict__)
+            cm.label = label
+            return cm
 
     def decorator(self, func):
         @wraps(func)
@@ -122,6 +129,7 @@ class log_errors(LabeledContextDecorator):
     def __init__(self, print_func, label=None, stack=True, repr_len=REPR_LEN):
         LabeledContextDecorator.__init__(self, print_func, label=label, repr_len=repr_len)
         self.stack = stack
+        self._options = {'stack': stack, 'repr_len': repr_len}
 
     def __enter__(self):
         return self
@@ -166,6 +174,7 @@ class log_durations(LabeledContextDecorator):
             raise ValueError('Unknown time unit: %s. It should be ns, mks, ms, s or auto.' % unit)
         self.format_time = time_formatters[unit]
         self.threshold = threshold
+        self._options = {'unit': unit, 'threshold': threshold, 'repr_len': repr_len}
 
     def __enter__(self):
         self.start = timer()
