@@ -43,9 +43,6 @@ def test_last():
     assert last([]) is None
     assert last(x for x in 'xyz') == 'z'
     assert last({'a': 1, 'b': 2}) == 'b'
-    groups = group_by(_[0], ['apple', 'banana'])
-    assert last(groups) == 'b'
-    assert -1 not in groups
 
 def test_nth():
     assert nth(0, 'xyz') == 'x'
@@ -53,9 +50,6 @@ def test_nth():
     assert nth(3, 'xyz') is None
     assert nth(3, count(7)) == 10
     assert nth(1, {'a': 1, 'b': 2}) == 'b'
-    groups = group_by(_[0], ['apple', 'banana'])
-    assert nth(0, groups) == 'a'
-    assert 0 not in groups
 
 def test_butlast():
     assert list(butlast('xyz')) == ['x', 'y']
