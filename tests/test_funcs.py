@@ -57,6 +57,16 @@ def test_rcurry():
     assert rcurry(lambda x,y,z: x+y+z)('a')('b')('c') == 'cba'
     assert rcurry(str.endswith, 2)('c')('abc') is True
 
+def test_curry_partial():
+    def url(scheme, host, path):
+        return f'{scheme}://{host}/{path}'
+
+    https = partial(url, 'https')
+    assert curry(https)('example.org')('docs') == 'https://example.org/docs'
+    assert rcurry(https)('docs')('example.org') == 'https://example.org/docs'
+    link = autocurry(partial(url, scheme='https'))
+    assert link(host='example.org')(path='docs') == 'https://example.org/docs'
+
 def test_curry_bound_method():
     def deco(f):
         @wraps(f)

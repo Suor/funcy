@@ -109,8 +109,9 @@ def get_spec(func, _cache={}):
         pass
 
     mod = getattr(func, '__module__', None)
-    if mod in STD_MODULES or mod in ARGS and func.__name__ in ARGS[mod]:
-        _spec = ARGS[mod].get(func.__name__, '*')
+    name = getattr(func, '__name__', None) if mod in ARGS else None
+    if name is not None and (mod in STD_MODULES or name in ARGS[mod]):
+        _spec = ARGS[mod].get(name, '*')
         required, _, optional = _spec.partition('-')
         req_names = re.findall(r'\w+|\*', required)  # a list with dups of *
         max_n = len(req_names) + len(optional)
