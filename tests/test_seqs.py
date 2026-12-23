@@ -42,12 +42,14 @@ def test_last():
     assert last(range(1, 10)) == 9
     assert last([]) is None
     assert last(x for x in 'xyz') == 'z'
+    assert last({'a': 1, 'b': 2}) == 'b'
 
 def test_nth():
     assert nth(0, 'xyz') == 'x'
     assert nth(2, 'xyz') == 'z'
     assert nth(3, 'xyz') is None
     assert nth(3, count(7)) == 10
+    assert nth(1, {'a': 1, 'b': 2}) == 'b'
 
 def test_butlast():
     assert list(butlast('xyz')) == ['x', 'y']

@@ -73,7 +73,7 @@ def nth(n, seq):
         return seq[n]
     except IndexError:
         return None
-    except TypeError:
+    except (TypeError, KeyError):
         return next(islice(seq, n, None), None)
 
 def last(seq):
@@ -83,7 +83,7 @@ def last(seq):
         return seq[-1]
     except IndexError:
         return None
-    except TypeError:
+    except (TypeError, KeyError):
         item = None
         for item in seq:
             pass
