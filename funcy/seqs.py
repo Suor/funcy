@@ -143,11 +143,11 @@ def filter(pred, seq):
     return _filter(make_pred(pred), seq)
 
 def lremove(pred, seq):
-    """Creates a list if items passing given predicate."""
+    """Creates a list of items failing the given predicate."""
     return list(remove(pred, seq))
 
 def remove(pred, seq):
-    """Iterates items passing given predicate."""
+    """Iterates items failing the given predicate."""
     return filterfalse(make_pred(pred), seq)
 
 def lkeep(f, seq=EMPTY):

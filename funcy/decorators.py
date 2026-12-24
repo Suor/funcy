@@ -18,7 +18,7 @@ def decorator(deco=None, *, returning=None):
             if call.request.method not in methods:
                 # ...
             # Decorated functions and all the arguments are accesible as:
-            print(call._func, call_args, call._kwargs)
+            print(call._func, call._args, call._kwargs)
             # Finally make a call:
             return call()
 
