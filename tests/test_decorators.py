@@ -1,6 +1,10 @@
+import gc
 import sys
+import weakref
 import pytest
 from funcy.decorators import *
+from funcy.decorators import arggetter
+from funcy.flow import once_per, silent
 
 
 def test_decorator_no_args():
@@ -165,3 +169,77 @@ def test_decorator_introspection():
     assert decor_x._func is decor.__wrapped__
     assert decor_x._args == (42,)
     assert decor_x._kwargs == {}
+
+
+def test_decorator_bound_method_does_not_leak():
+    @decorator
+    def grab_x(call):
+        return call.x
+
+    @decorator
+    def noop(call):
+        return call()
+
+    class A:
+        def method(self, x, y=2):
+            return x + y
+
+        @noop
+        def decorated(self, x, y=2):
+            return x + y
+
+    # Direct bound method + error message + shared cache entry across instances
+    a = A()
+    ref = weakref.ref(a)
+    assert grab_x(a.method)(10) == 10
+    with pytest.raises(AttributeError, match=r"method\(\) missing required argument: 'x'"):
+        grab_x(a.method)()
+    assert arggetter(a.method) is arggetter(A().method)
+    del a
+    gc.collect()
+    gc.collect()
+    assert ref() is None
+
+    # Class-decorated bound method
+    a = A()
+    ref = weakref.ref(a)
+    assert grab_x(a.decorated)(10) == 10
+    del a
+    gc.collect()
+    gc.collect()
+    assert ref() is None
+
+    # Wrapped bound method (e.g. once_per + silent)
+    a = A()
+    ref = weakref.ref(a)
+    wrapped = silent(a.method)
+    wrapped_ref = weakref.ref(wrapped)
+    assert once_per('x')(wrapped)(10) == 12
+    assert arggetter(wrapped) is arggetter(a.method)
+    del wrapped, a
+    gc.collect()
+    gc.collect()
+    assert ref() is None
+    assert wrapped_ref() is None
+
+
+def test_decorator_bound_and_unbound_method_cache_separate():
+    @decorator
+    def grab(call, name):
+        return getattr(call, name)
+
+    class A:
+        def method(self, x, y=2):
+            return x + y
+
+        @classmethod
+        def cls_method(cls, x, y=2):
+            return x + y
+
+    a = A()
+    assert grab('self')(A.method)(a, 10) is a
+    assert grab('x')(A.method)(a, 10) == 10
+    assert grab('x')(a.method)(10) == 10
+    assert grab('y')(a.method)(10) == 2
+    assert grab('x')(A.cls_method)(30) == 30
+    assert grab('y')(A.cls_method)(30) == 2
