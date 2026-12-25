@@ -2,6 +2,7 @@ from contextlib import ContextDecorator, contextmanager  # reexport these for ba
 import functools
 from inspect import unwrap  # reexport this for backwards compat
 import inspect
+from types import MethodType
 
 from . colls import omit
 
@@ -114,17 +115,39 @@ def get_argnames(func):
     count += bool(code.co_flags & inspect.CO_VARKEYWORDS)
     return code.co_varnames[:count]
 
-def arggetter(func, _cache={}):
-    if func in _cache:
-        return _cache[func]
+def arggetter(func, _cache={}, _method_cache={}):
+    res = _cache.get(func)
+    if res is not None:
+        return res
 
-    original = getattr(func, '__original__', None) or unwrap(func)
+    if type(func) is MethodType:
+        cache, key = _method_cache, func.__func__
+        res = cache.get(key)
+        if res is not None:
+            return res
+    else:
+        cache, key = _cache, func
+
+    original = getattr(key, '__original__', None) or unwrap(key)
+    is_method = cache is _method_cache
+    if not is_method and type(original) is MethodType:
+        is_method = True
+        cache, key = _method_cache, original.__func__
+        res = cache.get(key)
+        if res is not None:
+            return res
+
+    func_name = getattr(key, '__name__', original.__name__)
+    res = cache[key] = _make_arggetter(func_name, original, is_method)
+    return res
+
+def _make_arggetter(func_name, original, is_method):
     code = original.__code__
 
     # Instrospect pos and kw names
     posnames = code.co_varnames[:code.co_argcount]
     posonly_n = getattr(code, 'co_posonlyargcount', 0)
-    if inspect.ismethod(func) or inspect.ismethod(original):
+    if is_method:
         posnames = posnames[1:]
         posonly_n = max(0, posonly_n - 1)
     n = code.co_argcount
@@ -149,7 +172,7 @@ def arggetter(func, _cache={}):
 
     def get_arg(name, args, kwargs):
         if name not in allnames:
-            raise TypeError("%s() doesn't have argument named %s" % (func.__name__, name))
+            raise TypeError("%s() doesn't have argument named %s" % (func_name, name))
 
         index = indexes.get(name)
         if index is not None and index < len(args):
@@ -163,9 +186,8 @@ def arggetter(func, _cache={}):
         elif name in defaults:
             return defaults[name]
         else:
-            raise TypeError("%s() missing required argument: '%s'" % (func.__name__, name))
+            raise TypeError("%s() missing required argument: '%s'" % (func_name, name))
 
-    _cache[func] = get_arg
     return get_arg
 
 
