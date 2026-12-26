@@ -96,7 +96,8 @@ ARGS['funcy.colls'] = {
 
 
 Spec = namedtuple(
-    "Spec", "max_n names req_n req_names varkw req_kwonly", defaults=[frozenset()]
+    "Spec", "max_n names req_n req_names varkw req_kwonly varargs",
+    defaults=[frozenset(), False]
 )
 
 
@@ -176,11 +177,12 @@ def _code_to_spec(func):
         if pos_n > defaults_n:
             req_n -= 1
     return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names,
-                varkw=varkw, req_kwonly=set(varnames[pos_n:n]) - set(kwdefaults))
+                varkw=varkw, varargs=bool(code.co_flags & CO_VARARGS),
+                req_kwonly=set(varnames[pos_n:n]) - set(kwdefaults))
 
 
 def _sig_to_spec(sig):
-    max_n, names, req_n, req_names, varkw = 0, set(), 0, set(), False
+    max_n, names, req_n, req_names, varkw, varargs = 0, set(), 0, set(), False, False
     for name, param in sig.parameters.items():
         max_n += 1
         if param.kind == param.VAR_KEYWORD:
@@ -197,6 +199,6 @@ def _sig_to_spec(sig):
                 req_n += 1
                 req_names.add(name)
     return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names,
-                varkw=varkw,
+                varkw=varkw, varargs=varargs,
                 req_kwonly={p.name for p in sig.parameters.values()
                             if p.kind is p.KEYWORD_ONLY and p.default is p.empty})
