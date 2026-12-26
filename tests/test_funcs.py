@@ -162,6 +162,19 @@ def test_autocurry_builtin():
     if sys.version_info >= (3, 7):
         assert autocurry(str.split)(sep='_')('a_1') == ['a', '1']
 
+def test_autocurry_type_error_inside():
+    def func(a, b=2):
+        raise TypeError('inside')
+
+    with pytest.raises(TypeError, match='inside'):
+        autocurry(func)(1)
+
+    def kwonly(a=1, *, b):
+        return a, b
+
+    assert autocurry(kwonly)(1)(b=2) == (1, 2)
+
+
 def test_autocurry_hard():
     def required_star(f, *seqs):
         return lmap(f, *seqs)
