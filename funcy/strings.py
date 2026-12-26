@@ -26,6 +26,8 @@ _re_type = type(re.compile(r''))  # re.Pattern was added in Python 3.7
 def _prepare(regex, flags):
     if not isinstance(regex, _re_type):
         regex = re.compile(regex, flags)
+    elif flags:
+        regex = re.compile(regex.pattern, regex.flags | flags)
     return regex, _make_getter(regex)
 
 
@@ -58,6 +60,8 @@ def re_tester(regex, flags=0):
     """Creates a predicate testing passed string with regex."""
     if not isinstance(regex, _re_type):
         regex = re.compile(regex, flags)
+    elif flags:
+        regex = re.compile(regex.pattern, regex.flags | flags)
     return lambda s: bool(regex.search(s))
 
 
