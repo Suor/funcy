@@ -118,7 +118,7 @@ def get_spec(func, _cache={}):
         req_names = re.findall(r'\w+|\*', required)  # a list with dups of *
         max_n = len(req_names) + len(optional)
         req_n = len(req_names)
-        spec = Spec(max_n=max_n, names=set(), req_n=req_n, req_names=set(req_names), varkw=False)
+        spec = Spec(max_n=max_n, names=set(), req_n=req_n, req_names=set(req_names), varkw=False, varargs=True)
         _cache[func] = spec
         return spec
     elif isinstance(func, type):
@@ -190,6 +190,7 @@ def _sig_to_spec(sig):
             varkw = True
         elif param.kind == param.VAR_POSITIONAL:
             req_n += 1
+            varargs = True
         elif param.kind == param.POSITIONAL_ONLY:
             if param.default is param.empty:
                 req_n += 1
