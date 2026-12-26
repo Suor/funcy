@@ -95,7 +95,9 @@ ARGS['funcy.colls'] = {
 }
 
 
-Spec = namedtuple("Spec", "max_n names req_n req_names varkw req_kwonly", defaults=[frozenset()])
+Spec = namedtuple(
+    "Spec", "max_n names req_n req_names varkw req_kwonly", defaults=[frozenset()]
+)
 
 
 def get_spec(func, _cache={}):
@@ -173,7 +175,8 @@ def _code_to_spec(func):
         max_n -= 1
         if pos_n > defaults_n:
             req_n -= 1
-    return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names, varkw=varkw)
+    return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names,
+                varkw=varkw, req_kwonly=set(varnames[pos_n:n]) - set(kwdefaults))
 
 
 def _sig_to_spec(sig):
@@ -193,4 +196,7 @@ def _sig_to_spec(sig):
             if param.default is param.empty:
                 req_n += 1
                 req_names.add(name)
-    return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names, varkw=varkw)
+    return Spec(max_n=max_n, names=names, req_n=req_n, req_names=req_names,
+                varkw=varkw,
+                req_kwonly={p.name for p in sig.parameters.values()
+                            if p.kind is p.KEYWORD_ONLY and p.default is p.empty})
