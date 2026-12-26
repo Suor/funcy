@@ -82,10 +82,9 @@ def autocurry(func, n=EMPTY, _spec=None, _args=(), _kwargs={}):
         elif len(args) + len(set(kwargs) & spec.names) >= spec.max_n:
             return func(*args, **kwargs)
         elif len(args) + len(set(kwargs) & spec.req_names) >= spec.req_n:
-            try:
-                return func(*args, **kwargs)
-            except TypeError:
+            if spec.req_kwonly - set(kwargs):
                 return autocurry(func, _spec=spec, _args=args, _kwargs=kwargs)
+            return func(*args, **kwargs)
         else:
             return autocurry(func, _spec=spec, _args=args, _kwargs=kwargs)
 
