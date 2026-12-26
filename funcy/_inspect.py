@@ -95,7 +95,7 @@ ARGS['funcy.colls'] = {
 }
 
 
-Spec = namedtuple("Spec", "max_n names req_n req_names varkw")
+Spec = namedtuple("Spec", "max_n names req_n req_names varkw req_kwonly", defaults=[frozenset()])
 
 
 def get_spec(func, _cache={}):
