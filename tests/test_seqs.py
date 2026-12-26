@@ -134,6 +134,23 @@ def test_lsplit():
 def test_split_at():
     assert lsplit_at(2, range(5)) == ([0, 1], [2, 3, 4])
 
+def test_lsplit_at_list():
+    items = [1, 2, 3]
+    assert lsplit_at(2, items) == ([1, 2], [3])
+    left, right = lsplit_at(0, items)
+    assert (left, right) == ([], items)
+    assert right is not items
+    assert lsplit_at(4, items) == (items, [])
+    with pytest.raises(ValueError):
+        lsplit_at(-1, items)
+
+def test_lsplit_at_uses_iteration():
+    class Backwards(list):
+        def __iter__(self):
+            return reversed(self)
+
+    assert lsplit_at(1, Backwards([1, 2, 3])) == ([3], [2, 1])
+
 def test_split_by():
     assert lsplit_by(_ % 2, [1, 2, 3]) == ([1], [2, 3])
 

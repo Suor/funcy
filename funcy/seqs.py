@@ -295,6 +295,8 @@ def split_at(n, seq):
 def lsplit_at(n, seq):
     """Splits the sequence at given position,
        returning a tuple of its start and tail."""
+    if type(seq) is list and type(n) is int and 0 <= n <= sys.maxsize:
+        return seq[:n], seq[n:]
     a, b = split_at(n, seq)
     return list(a), list(b)
 
