@@ -1,5 +1,6 @@
 from operator import __add__, __sub__
 from functools import wraps
+import itertools
 import sys
 import pytest
 from whatever import _
@@ -56,6 +57,13 @@ def test_rcurry():
     assert rcurry(__sub__, 2)(10)(1) == -9
     assert rcurry(lambda x,y,z: x+y+z)('a')('b')('c') == 'cba'
     assert rcurry(str.endswith, 2)('c')('abc') is True
+
+@pytest.mark.skipif(not hasattr(itertools, 'batched'), reason='requires itertools.batched')
+def test_curry_batched():
+    expected = [(0, 1), (2,)]
+    assert list(curry(itertools.batched)(range(3))(2)) == expected
+    assert list(rcurry(itertools.batched)(2)(range(3))) == expected
+    assert list(autocurry(itertools.batched)(range(3))(2)) == expected
 
 def test_curry_bound_method():
     def deco(f):
