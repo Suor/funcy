@@ -52,6 +52,7 @@ ARGS['functools'] = {'reduce': '**'}
 
 ARGS['itertools'] = {
     'accumulate': 'iterable-*',
+    'batched': 'iterable,n',
     'combinations': 'iterable,r',
     'combinations_with_replacement': 'iterable,r',
     'compress': 'data,selectors',
