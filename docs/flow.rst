@@ -95,7 +95,7 @@ Flow
 
 .. decorator:: retry(tries, errors=Exception, timeout=0, filter_errors=None)
 
-    Every call of the decorated function is tried up to ``tries`` times. The first attempt counts as a try. Retries occur when any subclass of ``errors`` is raised, where``errors`` is an exception class or a list/tuple of exception classes. There will be a delay in ``timeout`` seconds between tries.
+    Every call of the decorated function is tried up to ``tries`` times. The first attempt counts as a try. Retries occur when any subclass of ``errors`` is raised, where ``errors`` is an exception class or a list/tuple of exception classes. There will be a delay in ``timeout`` seconds between tries.
 
     A common use is to wrap some unreliable action::
 
