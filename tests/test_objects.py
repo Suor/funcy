@@ -146,6 +146,20 @@ def test_wrap_prop_delete(raises):
         assert calls == ['enter', 'delete', ('exit', None)]
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason='functools.cached_property needs Python 3.8')
+def test_wrap_prop_stdlib_cached_property():
+    from functools import cached_property
+
+    class Connector:
+        @wrap_prop(suppress())
+        @cached_property
+        def session(self):
+            return object()
+
+    connector = Connector()
+    assert connector.session is connector.session
+
+
 def test_wrap_prop_delete_cached_property():
     calls = []
 

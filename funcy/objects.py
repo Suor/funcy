@@ -41,6 +41,10 @@ def wrap_prop(ctx):
     """Wrap a property accessors with a context manager"""
     def decorator(prop):
         class WrapperProp(object):
+            if hasattr(prop, '__set_name__'):
+                def __set_name__(self, owner, name):
+                    prop.__set_name__(owner, name)
+
             def __repr__(self):
                 return repr(prop)
 
