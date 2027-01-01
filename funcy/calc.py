@@ -1,6 +1,7 @@
 from datetime import timedelta
 import time
 import inspect
+import threading
 from collections import deque
 from bisect import bisect
 
@@ -80,6 +81,7 @@ def _memory_decorator(memory_factory, key_func):
 class CacheMemory(dict):
     def __init__(self, timeout):
         self.timeout = timeout
+        self._lock = threading.RLock()
         self.clear()
 
     def __setitem__(self, key, value):
@@ -96,13 +98,14 @@ class CacheMemory(dict):
         return value
 
     def expire(self):
-        i = bisect(self._expires, time.monotonic())
-        for _ in range(i):
-            expires_at = self._expires.popleft()
-            key = self._keys.popleft()
-            entry = self.get(key)
-            if entry is not None and entry[1] <= expires_at:
-                self.pop(key, None)
+        with self._lock:
+            i = bisect(self._expires, time.monotonic())
+            for _ in range(i):
+                expires_at = self._expires.popleft()
+                key = self._keys.popleft()
+                entry = self.get(key)
+                if entry is not None and entry[1] <= expires_at:
+                    self.pop(key, None)
 
     def clear(self):
         dict.clear(self)
