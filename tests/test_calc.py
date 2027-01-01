@@ -1,3 +1,4 @@
+import threading
 from math import sin, cos
 from datetime import timedelta
 import pytest
@@ -351,3 +352,39 @@ def test_cache_invalidate():
     # ensure invalidate() is idempotent (doesn't raise KeyError on the 2nd call)
     inc.invalidate(0)
     inc.invalidate(0)
+
+
+def test_cache_concurrent_expire(monkeypatch):
+    now = [0]
+    monkeypatch.setattr('funcy.calc.time.monotonic', lambda: now[0])
+    in_expire, resume = threading.Event(), threading.Event()
+
+    f = cache(10)(lambda x: x)
+    for x in range(3):
+        f(x)
+    now[0] = 20
+
+    # Pause the first thread in the middle of expire()
+    memory, get = f.memory, dict.get
+    def slow_get(self, key):
+        if threading.current_thread() is thread and not in_expire.is_set():
+            in_expire.set()
+            resume.wait(0.2)
+        return get(self, key)
+    monkeypatch.setattr(type(memory), 'get', slow_get, raising=False)
+
+    errors = []
+    def run():
+        try:
+            f(0)
+        except Exception as e:
+            errors.append(e)
+    thread = threading.Thread(target=run)
+    thread.start()
+    in_expire.wait(1)
+    try:
+        assert f(1) == 1
+    finally:
+        resume.set()
+        thread.join()
+    assert errors == []
