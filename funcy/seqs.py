@@ -69,6 +69,13 @@ def second(seq):
 
 def nth(n, seq):
     """Returns nth item in the sequence or None if no such item exists."""
+    if isinstance(seq, dict):
+        # Dicts iterate over keys, seq[n] would be a key lookup instead,
+        # which also mutates defaultdicts on a miss.
+        if n < 0:
+            seq = list(seq)
+        else:
+            return next(islice(seq, n, None), None)
     try:
         return seq[n]
     except IndexError:
@@ -80,6 +87,9 @@ def last(seq):
     """Returns the last item in the sequence or iterator.
        Returns None if the sequence is empty."""
     try:
+        if isinstance(seq, dict):
+            # Same as in nth(): iterate keys, don't look up -1.
+            return next(reversed(seq), None)
         return seq[-1]
     except IndexError:
         return None
