@@ -42,12 +42,23 @@ def test_last():
     assert last(range(1, 10)) == 9
     assert last([]) is None
     assert last(x for x in 'xyz') == 'z'
+    # Dicts iterate over keys, last() must not look up the -1 key.
+    assert last({'a': 1, 'b': 2}) == 'b'
+    assert last({}) is None
+    groups = group_by(lambda s: s[0], ['apple', 'banana'])
+    assert last(groups) == 'b'
+    assert list(groups) == ['a', 'b']  # no -1 key inserted
 
 def test_nth():
     assert nth(0, 'xyz') == 'x'
     assert nth(2, 'xyz') == 'z'
     assert nth(3, 'xyz') is None
     assert nth(3, count(7)) == 10
+    # Dicts iterate over keys, nth() must not look up n as a key.
+    assert nth(0, {0: 'x', 1: 'y'}) == 0
+    assert nth(1, {'a': 1, 'b': 2}) == 'b'
+    assert nth(-1, {'a': 1, 'b': 2}) == 'b'
+    assert nth(2, {'a': 1, 'b': 2}) is None
 
 def test_butlast():
     assert list(butlast('xyz')) == ['x', 'y']
