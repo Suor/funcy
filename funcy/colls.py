@@ -66,6 +66,8 @@ def empty(coll):
         return iter([])
     if isinstance(coll, (str, bytes)):
         return type(coll)()
+    if isinstance(coll, memoryview):
+        return coll[:0] if coll.ndim else memoryview(b'')
     return _factory(coll)()
 
 def iteritems(coll):

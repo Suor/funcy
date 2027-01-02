@@ -35,6 +35,17 @@ def test_empty_text(value):
     assert type(result) is type(value)
     assert result == value[:0]
 
+@pytest.mark.parametrize('value', [
+    memoryview(b'ab'),
+    memoryview(b'abcdefgh').cast('i'),
+])
+def test_empty_memoryview(value):
+    result = empty(value)
+    assert type(result) is memoryview
+    assert len(result) == 0
+    assert result.format == value.format
+    assert result.itemsize == value.itemsize
+
 def test_empty_quirks():
     class A:
         FLAG = 1
